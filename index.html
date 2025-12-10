@@ -1,0 +1,1817 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Center</title>
+  <!-- Menghapus SDK eksternal -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      background-color: #0f0f23;
+      color: #e0e0ff;
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    @keyframes slideInFromRight {
+      0% {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      100% {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideOutToLeft {
+      0% {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes slideInFromLeft {
+      0% {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+      100% {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideOutToRight {
+      0% {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes fadeIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .page-transition-enter {
+      animation: slideInFromRight 0.5s ease-out forwards;
+    }
+    
+    .page-transition-exit {
+      animation: slideOutToLeft 0.5s ease-out forwards;
+    }
+    
+    .page-transition-enter-back {
+      animation: slideInFromLeft 0.5s ease-out forwards;
+    }
+    
+    .page-transition-exit-back {
+      animation: slideOutToRight 0.5s ease-out forwards;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    
+    .game-card {
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      background-color: #1a1a3e;
+    }
+    
+    .game-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s;
+    }
+    
+    .game-card:hover::before {
+      left: 100%;
+    }
+    
+    .game-card:hover {
+      transform: translateY(-8px) scale(1.02);
+    }
+    
+    .category-card {
+      transition: all 0.3s ease;
+      cursor: pointer;
+      background-color: #1a1a3e;
+    }
+    
+    .category-card:hover {
+      transform: scale(1.05);
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #1a1a3e;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #667eea;
+      border-radius: 5px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #764ba2;
+    }
+  </style>
+</head>
+<body class="h-full">
+  <div id="app-wrapper" class="w-full h-full overflow-auto">
+    <!-- Home Page -->
+    <div id="home-page">
+      <!-- Navigation -->
+      <nav id="nav-bar" class="sticky top-0 z-50 backdrop-blur-md" style="background-color: #1a1a3ecc;">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="45" fill="#667eea" opacity="0.2" />
+                <path d="M30 50h15M55 50h15M50 30v15M50 55v15" stroke="#667eea" stroke-width="6" stroke-linecap="round" />
+                <circle cx="50" cy="50" r="8" fill="#667eea" />
+              </svg>
+              <span id="nav-title" class="text-2xl font-bold">Game Center</span>
+            </div>
+            <div class="hidden md:flex space-x-6">
+              <a href="#categories" class="hover:opacity-80 transition-opacity">Categories</a>
+              <a href="#featured" class="hover:opacity-80 transition-opacity">Featured</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+      
+      <!-- Hero Section -->
+      <header class="relative py-20 px-6 overflow-hidden">
+        <div class="absolute top-10 right-10 w-64 h-64 rounded-full opacity-20 blur-3xl float-animation" style="background-color: #667eea;"></div>
+        <div class="absolute bottom-10 left-10 w-96 h-96 rounded-full opacity-20 blur-3xl float-animation" style="background-color: #764ba2; animation-delay: 1s;"></div>
+        <div class="max-w-7xl mx-auto text-center relative z-10">
+          <p id="tagline" class="text-lg mb-4 opacity-90">Your Ultimate Gaming Destination</p>
+          <h1 id="hero-title" class="text-5xl md:text-7xl font-bold mb-6 gradient-text">Discover Amazing Games</h1>
+          <p id="hero-subtitle" class="text-xl mb-8 max-w-2xl mx-auto opacity-80">Explore, play, and compete in thousands of incredible games</p>
+          <a href="#playable" id="cta-button" class="inline-block px-8 py-4 rounded-full font-semibold text-lg transition-all hover:scale-105 hover:shadow-2xl" style="background-color: #667eea;"> Start Playing </a>
+        </div>
+      </header>
+      
+      <!-- Categories Section -->
+      <section id="categories" class="py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+          <h2 id="categories-title" class="text-4xl font-bold text-center mb-12">Browse by Category</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="category-card p-6 rounded-2xl text-center">
+              <div class="text-5xl mb-3">🎮</div>
+              <h3 class="font-semibold text-lg">Action</h3>
+              <p class="text-sm opacity-70 mt-2">Fast-paced thrills</p>
+            </div>
+            <div class="category-card p-6 rounded-2xl text-center">
+              <div class="text-5xl mb-3">🧩</div>
+              <h3 class="font-semibold text-lg">Puzzle</h3>
+              <p class="text-sm opacity-70 mt-2">Mind-bending fun</p>
+            </div>
+            <div class="category-card p-6 rounded-2xl text-center">
+              <div class="text-5xl mb-3">⚔️</div>
+              <h3 class="font-semibold text-lg">Adventure</h3>
+              <p class="text-sm opacity-70 mt-2">Epic journeys</p>
+            </div>
+            <div class="category-card p-6 rounded-2xl text-center">
+              <div class="text-5xl mb-3">🏆</div>
+              <h3 class="font-semibold text-lg">Sports</h3>
+              <p class="text-sm opacity-70 mt-2">Compete &amp; win</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Featured Games Section -->
+      <section id="featured" class="py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+          <h2 id="featured-title" class="text-4xl font-bold text-center mb-12">Featured Games</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Game Card 1 -->
+            <div class="game-card rounded-2xl overflow-hidden cursor-pointer" onclick="showSpaceExplorer()">
+              <div class="aspect-video flex items-center justify-center text-6xl">🚀</div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">Space Explorer</h3>
+                <p class="opacity-70 mb-4">Navigate through galaxies and discover new worlds</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">⭐ 4.8</span>
+                  <button class="px-4 py-2 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;" onclick="event.stopPropagation(); showSpaceExplorer();">Play</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Game Card 2 -->
+            <div class="game-card rounded-2xl overflow-hidden cursor-pointer" onclick="showCastleDefense()">
+              <div class="aspect-video flex items-center justify-center text-6xl">🏰</div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">Castle Defense</h3>
+                <p class="opacity-70 mb-4">Protect your kingdom from invading forces</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">⭐ 4.6</span>
+                  <button class="px-4 py-2 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;" onclick="event.stopPropagation(); showCastleDefense();">Play</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Game Card 3 -->
+            <div class="game-card rounded-2xl overflow-hidden cursor-pointer" onclick="showTargetMaster()">
+              <div class="aspect-video flex items-center justify-center text-6xl">🎯</div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">Target Master</h3>
+                <p class="opacity-70 mb-4">Test your precision and reflexes</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">⭐ 4.9</span>
+                  <button class="px-4 py-2 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;" onclick="event.stopPropagation(); showTargetMaster();">Play</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Footer -->
+      <footer id="footer" class="py-12 px-6 mt-20" style="background-color: #1a1a3e;">
+        <div class="max-w-7xl mx-auto text-center">
+          <div class="flex items-center justify-center space-x-3 mb-4">
+            <svg class="w-8 h-8" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="45" fill="#667eea" opacity="0.2" />
+              <path d="M30 50h15M55 50h15M50 30v15M50 55v15" stroke="#667eea" stroke-width="6" stroke-linecap="round" />
+              <circle cx="50" cy="50" r="8" fill="#667eea" />
+            </svg>
+            <span class="text-xl font-bold">Game Center</span>
+          </div>
+          <p id="footer-text" class="opacity-70">© 2024 Game Center. All rights reserved.</p>
+        </div>
+      </footer>
+    </div>
+    
+    <!-- Games Page -->
+    <div id="games-page" class="hidden">
+      <!-- Back Button -->
+      <div class="sticky top-0 z-50 backdrop-blur-md p-6" style="background-color: #1a1a3ecc;">
+        <button id="back-button" class="px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105 flex items-center gap-2" style="background-color: #667eea;">
+          <span>←</span>
+          <span>Back to Home</span>
+        </button>
+      </div>
+      
+      <!-- Game List Section -->
+      <section id="game-list-section" class="py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+          <h2 id="playable-title" class="text-4xl font-bold text-center mb-12">Play Now</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Color Memory Card -->
+            <div class="game-card rounded-2xl overflow-hidden cursor-pointer" data-game="color-memory">
+              <div class="aspect-video flex items-center justify-center text-6xl">🎨</div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">Color Memory</h3>
+                <p class="opacity-70 mb-4">Remember and repeat the color sequence!</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">🎮 Memory Game</span>
+                  <button class="play-game-btn px-4 py-2 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;">Play</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Number Guessing Card -->
+            <div class="game-card rounded-2xl overflow-hidden cursor-pointer" data-game="number-guess">
+              <div class="aspect-video flex items-center justify-center text-6xl">🎯</div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">Number Guessing</h3>
+                <p class="opacity-70 mb-4">Guess the number between 1 and 100!</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">🧩 Puzzle Game</span>
+                  <button class="play-game-btn px-4 py-2 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;">Play</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Click Challenge Card -->
+            <div class="game-card rounded-2xl overflow-hidden cursor-pointer" data-game="click-challenge">
+              <div class="aspect-video flex items-center justify-center text-6xl">🖱️</div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">Click Challenge</h3>
+                <p class="opacity-70 mb-4">How many clicks in 10 seconds?</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">💪 Challenge</span>
+                  <button class="play-game-btn px-4 py-2 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;">Play</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Space Explorer Card -->
+            <div class="game-card rounded-2xl overflow-hidden cursor-pointer" data-game="space-explorer">
+              <div class="aspect-video flex items-center justify-center text-6xl">🚀</div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">Space Explorer</h3>
+                <p class="opacity-70 mb-4">Navigate through galaxies and dodge asteroids!</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">🌌 Adventure</span>
+                  <button class="play-game-btn px-4 py-2 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;">Play</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Castle Defense Card -->
+            <div class="game-card rounded-2xl overflow-hidden cursor-pointer" data-game="castle-defense">
+              <div class="aspect-video flex items-center justify-center text-6xl">🏰</div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">Castle Defense</h3>
+                <p class="opacity-70 mb-4">Protect your kingdom from invading forces!</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">⚔️ Strategy</span>
+                  <button class="play-game-btn px-4 py-2 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;">Play</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Target Master Card -->
+            <div class="game-card rounded-2xl overflow-hidden cursor-pointer" data-game="target-master">
+              <div class="aspect-video flex items-center justify-center text-6xl">🎯</div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">Target Master</h3>
+                <p class="opacity-70 mb-4">Test your precision and reflexes!</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm">🎯 Precision</span>
+                  <button class="play-game-btn px-4 py-2 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;">Play</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Color Memory Game Screen -->
+      <section id="color-memory-screen" class="hidden py-16 px-6">
+        <div class="max-w-3xl mx-auto">
+          <button class="back-to-list-btn mb-6 px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105 flex items-center gap-2" style="background-color: #667eea;">
+            <span>←</span>
+            <span>Back to Games</span>
+          </button>
+          <div class="game-card rounded-2xl p-6">
+            <h3 class="text-2xl font-bold mb-4">🎨 Color Memory</h3>
+            <p class="opacity-70 mb-4">Remember and repeat the color sequence!</p>
+            <div id="color-memory-game" class="mb-4">
+              <div class="grid grid-cols-2 gap-2 mb-4">
+                <button class="color-btn h-24 rounded-lg transition-all hover:scale-105" data-color="0" style="background-color: #ff6b6b;"></button>
+                <button class="color-btn h-24 rounded-lg transition-all hover:scale-105" data-color="1" style="background-color: #4ecdc4;"></button>
+                <button class="color-btn h-24 rounded-lg transition-all hover:scale-105" data-color="2" style="background-color: #ffe66d;"></button>
+                <button class="color-btn h-24 rounded-lg transition-all hover:scale-105" data-color="3" style="background-color: #95e1d3;"></button>
+              </div>
+              <div class="flex items-center justify-between mb-2">
+                <span id="memory-score" class="font-bold">Score: 0</span>
+                <span id="memory-status" class="text-sm opacity-70">Press Start to Play</span>
+              </div>
+              <button id="memory-start" class="w-full py-3 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #667eea;">Start Game</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Number Guessing Game Screen -->
+      <section id="number-guess-screen" class="hidden py-16 px-6">
+        <div class="max-w-3xl mx-auto">
+          <button class="back-to-list-btn mb-6 px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105 flex items-center gap-2" style="background-color: #667eea;">
+            <span>←</span>
+            <span>Back to Games</span>
+          </button>
+          <div class="game-card rounded-2xl p-6">
+            <h3 class="text-2xl font-bold mb-4">🎯 Number Guessing</h3>
+            <p class="opacity-70 mb-4">Guess the number between 1 and 100!</p>
+            <div id="number-guess-game" class="mb-4">
+              <div class="mb-4">
+                <label for="guess-input" class="block mb-2 text-sm font-semibold">Your Guess:</label>
+                <input type="number" id="guess-input" min="1" max="100" class="w-full p-3 rounded-lg border-2" placeholder="Enter a number" style="background-color: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2);">
+              </div>
+              <div class="mb-4 min-h-[60px]">
+                <p id="guess-feedback" class="text-center font-bold text-lg"></p>
+                <p id="guess-attempts" class="text-center text-sm opacity-70 mt-2"></p>
+              </div>
+              <div class="flex gap-2">
+                <button id="guess-submit" class="flex-1 py-3 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #667eea;">Submit Guess</button>
+                <button id="guess-reset" class="px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #764ba2;">New Game</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Click Challenge Game Screen -->
+      <section id="click-challenge-screen" class="hidden py-16 px-6">
+        <div class="max-w-3xl mx-auto">
+          <button class="back-to-list-btn mb-6 px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105 flex items-center gap-2" style="background-color: #667eea;">
+            <span>←</span>
+            <span>Back to Games</span>
+          </button>
+          <div class="game-card rounded-2xl p-6">
+            <h3 class="text-2xl font-bold mb-4">🖱️ Click Challenge</h3>
+            <p class="opacity-70 mb-4">How many clicks in 10 seconds?</p>
+            <div id="click-game" class="mb-4">
+              <button id="click-target" class="w-full h-48 rounded-lg text-4xl font-bold transition-all hover:scale-105 active:scale-95" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <span id="click-count">0</span>
+              </button>
+              <div class="mt-4 text-center">
+                <p id="click-timer" class="text-xl font-bold mb-2">Time: 10s</p>
+                <p id="click-highscore" class="text-sm opacity-70 mb-3">High Score: 0</p>
+                <button id="click-start" class="w-full py-3 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #667eea;">Start Challenge</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Space Explorer Game Screen -->
+      <section id="space-explorer-screen" class="hidden py-16 px-6">
+        <div class="max-w-4xl mx-auto">
+          <button class="back-to-list-btn mb-6 px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105 flex items-center gap-2" style="background-color: #667eea;">
+            <span>←</span>
+            <span>Back to Games</span>
+          </button>
+          <div class="game-card rounded-2xl p-6">
+            <h3 class="text-2xl font-bold mb-4">🚀 Space Explorer</h3>
+            <p class="opacity-70 mb-4">Use arrow keys (← →) to move and dodge asteroids!</p>
+            <div id="space-game">
+              <canvas id="space-canvas" width="800" height="500" style="width: 100%; max-width: 800px; border-radius: 12px; background: linear-gradient(to bottom, #0a0a1a, #1a0a2e);"></canvas>
+              <div class="mt-4 flex items-center justify-between">
+                <div>
+                  <p id="space-score" class="text-xl font-bold">Score: 0</p>
+                  <p id="space-high-score" class="text-sm opacity-70 mt-1">High Score: 0</p>
+                </div>
+                <button id="space-start" class="px-8 py-3 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #667eea;">Start Game</button>
+              </div>
+              <div id="space-game-over" class="hidden mt-4 text-center">
+                <p class="text-2xl font-bold mb-2">Game Over! 💥</p>
+                <p id="space-final-score" class="text-lg opacity-80"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Target Master Game Screen -->
+      <section id="target-master-screen" class="hidden py-16 px-6">
+        <div class="max-w-5xl mx-auto">
+          <button class="back-to-list-btn mb-6 px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105 flex items-center gap-2" style="background-color: #667eea;">
+            <span>←</span>
+            <span>Back to Games</span>
+          </button>
+          <div class="game-card rounded-2xl p-8 shadow-2xl">
+            <div class="text-center mb-6">
+              <h3 class="text-4xl font-bold mb-3 flex items-center justify-center gap-3">
+                <span class="text-5xl">🎯</span>
+                <span>Target Master</span>
+              </h3>
+              <p class="text-lg opacity-80 mb-2">Test your precision and reflexes!</p>
+              <p class="text-sm opacity-60">Click on moving targets to score points. Smaller targets = more points!</p>
+            </div>
+            <div id="target-game">
+              <!-- Game Stats Bar -->
+              <div class="grid grid-cols-3 gap-4 mb-4 p-4 rounded-xl" style="background-color: rgba(0,0,0,0.2);">
+                <div class="text-center">
+                  <p class="text-sm opacity-70 mb-1">SCORE</p>
+                  <p id="target-score" class="text-3xl font-bold" style="color: #4ecdc4;">0</p>
+                </div>
+                <div class="text-center">
+                  <p class="text-sm opacity-70 mb-1">TIME</p>
+                  <p id="target-timer" class="text-3xl font-bold" style="color: #ffe66d;">30s</p>
+                </div>
+                <div class="text-center">
+                  <p class="text-sm opacity-70 mb-1">HIGH SCORE</p>
+                  <p id="target-high-score" class="text-3xl font-bold" style="color: #ff6b6b;">0</p>
+                </div>
+              </div>
+              
+              <!-- Game Canvas -->
+              <div class="relative rounded-2xl overflow-hidden shadow-2xl mb-4" style="border: 4px solid rgba(255,255,255,0.1);">
+                <canvas id="target-canvas" width="900" height="600" style="width: 100%; max-width: 900px; display: block; background: linear-gradient(135deg, #1a1a3e 0%, #2d1b4e 50%, #1a1a3e 100%); cursor: crosshair;"></canvas>
+                <!-- Combo Counter Overlay -->
+                <div id="combo-display" class="absolute top-4 right-4 hidden">
+                  <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-6 py-3 rounded-full font-bold text-xl shadow-lg">
+                    <span id="combo-text">COMBO x0</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Control Button -->
+              <div class="text-center mb-4">
+                <button id="target-start" class="px-12 py-4 rounded-xl font-bold text-xl transition-all hover:scale-105 hover:shadow-xl" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                  🎮 Start Game
+                </button>
+              </div>
+              
+              <!-- Game Over Screen -->
+              <div id="target-game-over" class="hidden text-center p-8 rounded-2xl" style="background: linear-gradient(135deg, rgba(102,126,234,0.3) 0%, rgba(118,75,162,0.3) 100%); border: 2px solid rgba(255,255,255,0.2);">
+                <div class="text-6xl mb-4">🎯</div>
+                <p class="text-3xl font-bold mb-4">Time's Up!</p>
+                <div class="grid grid-cols-2 gap-6 max-w-md mx-auto mb-6">
+                  <div class="p-4 rounded-xl" style="background-color: rgba(0,0,0,0.2);">
+                    <p class="text-sm opacity-70 mb-2">Final Score</p>
+                    <p id="target-final-score" class="text-3xl font-bold" style="color: #4ecdc4;">0</p>
+                  </div>
+                  <div class="p-4 rounded-xl" style="background-color: rgba(0,0,0,0.2);">
+                    <p class="text-sm opacity-70 mb-2">Accuracy</p>
+                    <p id="target-accuracy-percent" class="text-3xl font-bold" style="color: #ffe66d;">0%</p>
+                  </div>
+                </div>
+                <p id="target-accuracy-detail" class="text-sm opacity-70 mb-4"></p>
+                <div id="target-rank" class="text-2xl font-bold mb-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Castle Defense Game Screen -->
+      <section id="castle-defense-screen" class="hidden py-16 px-6">
+        <div class="max-w-4xl mx-auto">
+          <button class="back-to-list-btn mb-6 px-6 py-3 rounded-lg font-semibold transition-all hover:scale-105 flex items-center gap-2" style="background-color: #667eea;">
+            <span>←</span>
+            <span>Back to Games</span>
+          </button>
+          <div class="game-card rounded-2xl p-6">
+            <h3 class="text-2xl font-bold mb-4">🏰 Castle Defense</h3>
+            <p class="opacity-70 mb-4">Click on enemies to defend your castle! Don't let them reach the bottom!</p>
+            <div id="castle-game">
+              <canvas id="castle-canvas" width="800" height="600" style="width: 100%; max-width: 800px; border-radius: 12px; background: linear-gradient(to bottom, #1a1a3e, #2d1b4e); cursor: crosshair;"></canvas>
+              <div class="mt-4 flex items-center justify-between flex-wrap gap-4">
+                <div>
+                  <p id="castle-score" class="text-xl font-bold">Score: 0</p>
+                  <p id="castle-health" class="text-lg font-semibold" style="color: #4ecdc4;">❤️ Health: 100</p>
+                  <p id="castle-high-score" class="text-sm opacity-70 mt-1">High Score: 0</p>
+                </div>
+                <button id="castle-start" class="px-8 py-3 rounded-lg font-semibold transition-all hover:scale-105" style="background-color: #667eea;">Start Defense</button>
+              </div>
+              <div id="castle-game-over" class="hidden mt-4 text-center p-6 rounded-lg" style="background-color: rgba(255,107,107,0.2);">
+                <p class="text-2xl font-bold mb-2">Castle Destroyed! 💥</p>
+                <p id="castle-final-score" class="text-lg opacity-80 mb-3"></p>
+                <p class="text-sm opacity-70">Click "Play Again" to defend once more!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  
+  <script>
+    // Page Navigation
+    const homePage = document.getElementById('home-page');
+    const gamesPage = document.getElementById('games-page');
+    const gameListSection = document.getElementById('game-list-section');
+    const ctaButton = document.getElementById('cta-button');
+    const backButton = document.getElementById('back-button');
+    
+    const gameScreens = {
+      'color-memory': document.getElementById('color-memory-screen'),
+      'number-guess': document.getElementById('number-guess-screen'),
+      'click-challenge': document.getElementById('click-challenge-screen'),
+      'space-explorer': document.getElementById('space-explorer-screen'),
+      'castle-defense': document.getElementById('castle-defense-screen'),
+      'target-master': document.getElementById('target-master-screen')
+    };
+
+    function showGamesPage() {
+      homePage.classList.add('page-transition-exit');
+      
+      setTimeout(() => {
+        homePage.classList.add('hidden');
+        homePage.classList.remove('page-transition-exit');
+        
+        gamesPage.classList.remove('hidden');
+        gamesPage.classList.add('page-transition-enter');
+        
+        gameListSection.classList.remove('hidden');
+        Object.values(gameScreens).forEach(screen => screen.classList.add('hidden'));
+        
+        document.getElementById('app-wrapper').scrollTop = 0;
+        
+        setTimeout(() => {
+          gamesPage.classList.remove('page-transition-enter');
+        }, 500);
+      }, 500);
+    }
+
+    function showHomePage() {
+      gamesPage.classList.add('page-transition-exit-back');
+      
+      setTimeout(() => {
+        gamesPage.classList.add('hidden');
+        gamesPage.classList.remove('page-transition-exit-back');
+        
+        homePage.classList.remove('hidden');
+        homePage.classList.add('page-transition-enter-back');
+        
+        document.getElementById('app-wrapper').scrollTop = 0;
+        
+        setTimeout(() => {
+          homePage.classList.remove('page-transition-enter-back');
+        }, 500);
+      }, 500);
+    }
+    
+    function showGameScreen(gameName) {
+      gameListSection.classList.add('fade-in');
+      
+      setTimeout(() => {
+        gameListSection.classList.add('hidden');
+        gameListSection.classList.remove('fade-in');
+        
+        const gameScreen = gameScreens[gameName];
+        if (gameScreen) {
+          gameScreen.classList.remove('hidden');
+          gameScreen.classList.add('fade-in');
+          
+          document.getElementById('app-wrapper').scrollTop = 0;
+          
+          setTimeout(() => {
+            gameScreen.classList.remove('fade-in');
+          }, 400);
+        }
+      }, 200);
+    }
+    
+    function showGameList() {
+      const activeScreen = Object.values(gameScreens).find(screen => !screen.classList.contains('hidden'));
+      
+      if (activeScreen) {
+        activeScreen.classList.add('fade-in');
+        
+        setTimeout(() => {
+          activeScreen.classList.add('hidden');
+          activeScreen.classList.remove('fade-in');
+          
+          gameListSection.classList.remove('hidden');
+          gameListSection.classList.add('fade-in');
+          
+          document.getElementById('app-wrapper').scrollTop = 0;
+          
+          setTimeout(() => {
+            gameListSection.classList.remove('fade-in');
+          }, 400);
+        }, 200);
+      }
+    }
+
+    ctaButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      showGamesPage();
+    });
+
+    backButton.addEventListener('click', showHomePage);
+    
+    // Game card click handlers
+    document.querySelectorAll('.game-card[data-game]').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('play-game-btn')) {
+          const gameName = card.getAttribute('data-game');
+          showGameScreen(gameName);
+        }
+      });
+      
+      const playBtn = card.querySelector('.play-game-btn');
+      if (playBtn) {
+        playBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const gameName = card.getAttribute('data-game');
+          showGameScreen(gameName);
+        });
+      }
+    });
+    
+    // Back to game list buttons
+    document.querySelectorAll('.back-to-list-btn').forEach(btn => {
+      btn.addEventListener('click', showGameList);
+    });
+
+    // Smooth scroll for navigation links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target && !target.closest('#games-page')) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Color Memory Game
+    let memorySequence = [];
+    let memoryPlayerSequence = [];
+    let memoryScore = 0;
+    let memoryGameActive = false;
+
+    const colorButtons = document.querySelectorAll('.color-btn');
+    const memoryStartBtn = document.getElementById('memory-start');
+    const memoryScoreEl = document.getElementById('memory-score');
+    const memoryStatusEl = document.getElementById('memory-status');
+
+    function flashButton(index) {
+      return new Promise(resolve => {
+        const btn = colorButtons[index];
+        btn.style.opacity = '1';
+        btn.style.filter = 'brightness(1.5)';
+        setTimeout(() => {
+          btn.style.opacity = '0.8';
+          btn.style.filter = 'brightness(1)';
+          setTimeout(resolve, 200);
+        }, 400);
+      });
+    }
+
+    async function playMemorySequence() {
+      memoryGameActive = false;
+      memoryStatusEl.textContent = 'Watch the pattern...';
+      await new Promise(resolve => setTimeout(resolve, 500));
+      for (let i = 0; i < memorySequence.length; i++) {
+        await flashButton(memorySequence[i]);
+      }
+      memoryGameActive = true;
+      memoryStatusEl.textContent = 'Your turn!';
+    }
+
+    function startMemoryGame() {
+      memorySequence = [Math.floor(Math.random() * 4)];
+      memoryPlayerSequence = [];
+      memoryScore = 0;
+      memoryScoreEl.textContent = `Score: ${memoryScore}`;
+      playMemorySequence();
+    }
+
+    colorButtons.forEach((btn, index) => {
+      btn.addEventListener('click', () => {
+        if (!memoryGameActive) return;
+        
+        flashButton(index);
+        memoryPlayerSequence.push(index);
+
+        const currentIndex = memoryPlayerSequence.length - 1;
+        
+        if (memoryPlayerSequence[currentIndex] !== memorySequence[currentIndex]) {
+          memoryStatusEl.textContent = `Game Over! Final Score: ${memoryScore}`;
+          memoryGameActive = false;
+          return;
+        }
+
+        if (memoryPlayerSequence.length === memorySequence.length) {
+          memoryScore++;
+          memoryScoreEl.textContent = `Score: ${memoryScore}`;
+          memoryPlayerSequence = [];
+          memorySequence.push(Math.floor(Math.random() * 4));
+          setTimeout(() => playMemorySequence(), 1000);
+        }
+      });
+    });
+
+    memoryStartBtn.addEventListener('click', startMemoryGame);
+
+    // Number Guessing Game
+    let targetNumber = Math.floor(Math.random() * 100) + 1;
+    let guessAttempts = 0;
+
+    const guessInput = document.getElementById('guess-input');
+    const guessSubmitBtn = document.getElementById('guess-submit');
+    const guessResetBtn = document.getElementById('guess-reset');
+    const guessFeedback = document.getElementById('guess-feedback');
+    const guessAttemptsEl = document.getElementById('guess-attempts');
+
+    function submitGuess() {
+      const guess = parseInt(guessInput.value);
+      if (isNaN(guess) || guess < 1 || guess > 100) {
+        guessFeedback.textContent = 'Please enter a number between 1 and 100';
+        guessFeedback.style.color = '#ff6b6b';
+        return;
+      }
+
+      guessAttempts++;
+      
+      if (guess === targetNumber) {
+        guessFeedback.textContent = `🎉 Correct! You won in ${guessAttempts} attempts!`;
+        guessFeedback.style.color = '#4ecdc4';
+        guessSubmitBtn.disabled = true;
+      } else if (guess < targetNumber) {
+        guessFeedback.textContent = '📈 Too low! Try higher';
+        guessFeedback.style.color = '#ffe66d';
+      } else {
+        guessFeedback.textContent = '📉 Too high! Try lower';
+        guessFeedback.style.color = '#ffe66d';
+      }
+      
+      guessAttemptsEl.textContent = `Attempts: ${guessAttempts}`;
+      guessInput.value = '';
+    }
+
+    function resetGuessGame() {
+      targetNumber = Math.floor(Math.random() * 100) + 1;
+      guessAttempts = 0;
+      guessFeedback.textContent = '';
+      guessAttemptsEl.textContent = '';
+      guessInput.value = '';
+      guessSubmitBtn.disabled = false;
+    }
+
+    guessSubmitBtn.addEventListener('click', submitGuess);
+    guessResetBtn.addEventListener('click', resetGuessGame);
+    guessInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') submitGuess();
+    });
+
+    // Click Counter Game
+    let clickCount = 0;
+    let clickTimer = 10;
+    let clickInterval;
+    let clickGameActive = false;
+    let clickHighScore = 0;
+
+    const clickTarget = document.getElementById('click-target');
+    const clickCountEl = document.getElementById('click-count');
+    const clickTimerEl = document.getElementById('click-timer');
+    const clickHighScoreEl = document.getElementById('click-highscore');
+    const clickStartBtn = document.getElementById('click-start');
+
+    function startClickGame() {
+      clickCount = 0;
+      clickTimer = 10;
+      clickGameActive = true;
+      clickCountEl.textContent = clickCount;
+      clickStartBtn.disabled = true;
+
+      clickInterval = setInterval(() => {
+        clickTimer--;
+        clickTimerEl.textContent = `Time: ${clickTimer}s`;
+
+        if (clickTimer <= 0) {
+          clearInterval(clickInterval);
+          clickGameActive = false;
+          clickStartBtn.disabled = false;
+          
+          if (clickCount > clickHighScore) {
+            clickHighScore = clickCount;
+            clickHighScoreEl.textContent = `High Score: ${clickHighScore} 🏆`;
+          }
+          
+          clickTimerEl.textContent = `Game Over! Score: ${clickCount}`;
+        }
+      }, 1000);
+    }
+
+    clickTarget.addEventListener('click', () => {
+      if (clickGameActive) {
+        clickCount++;
+        clickCountEl.textContent = clickCount;
+      }
+    });
+
+    clickStartBtn.addEventListener('click', startClickGame);
+
+    // Space Explorer Game
+    const spaceCanvas = document.getElementById('space-canvas');
+    const spaceCtx = spaceCanvas.getContext('2d');
+    const spaceStartBtn = document.getElementById('space-start');
+    const spaceScoreEl = document.getElementById('space-score');
+    const spaceHighScoreEl = document.getElementById('space-high-score');
+    const spaceGameOverEl = document.getElementById('space-game-over');
+    const spaceFinalScoreEl = document.getElementById('space-final-score');
+
+    let spaceGameActive = false;
+    let spaceScore = 0;
+    let spaceHighScore = 0;
+    let spaceAnimationId;
+
+    const spaceship = {
+      x: 400,
+      y: 420,
+      width: 40,
+      height: 40,
+      speed: 8,
+      dx: 0
+    };
+
+    let asteroids = [];
+    let stars = [];
+
+    for (let i = 0; i < 50; i++) {
+      stars.push({
+        x: Math.random() * 800,
+        y: Math.random() * 500,
+        radius: Math.random() * 2
+      });
+    }
+
+    function drawSpaceship() {
+      spaceCtx.save();
+      spaceCtx.translate(spaceship.x, spaceship.y);
+      
+      spaceCtx.fillStyle = '#667eea';
+      spaceCtx.beginPath();
+      spaceCtx.moveTo(0, -20);
+      spaceCtx.lineTo(-15, 20);
+      spaceCtx.lineTo(15, 20);
+      spaceCtx.closePath();
+      spaceCtx.fill();
+      
+      spaceCtx.fillStyle = '#ff6b6b';
+      spaceCtx.beginPath();
+      spaceCtx.moveTo(-8, 20);
+      spaceCtx.lineTo(0, 30 + Math.random() * 5);
+      spaceCtx.lineTo(8, 20);
+      spaceCtx.closePath();
+      spaceCtx.fill();
+      
+      spaceCtx.restore();
+    }
+
+    function drawAsteroid(asteroid) {
+      spaceCtx.fillStyle = '#8b7355';
+      spaceCtx.beginPath();
+      spaceCtx.arc(asteroid.x, asteroid.y, asteroid.radius, 0, Math.PI * 2);
+      spaceCtx.fill();
+      
+      spaceCtx.fillStyle = '#6b5345';
+      spaceCtx.beginPath();
+      spaceCtx.arc(asteroid.x - asteroid.radius / 3, asteroid.y - asteroid.radius / 3, asteroid.radius / 3, 0, Math.PI * 2);
+      spaceCtx.fill();
+    }
+
+    function drawStars() {
+      spaceCtx.fillStyle = '#ffffff';
+      stars.forEach(star => {
+        spaceCtx.beginPath();
+        spaceCtx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        spaceCtx.fill();
+      });
+    }
+
+    function updateStars() {
+      stars.forEach(star => {
+        star.y += 2;
+        if (star.y > 500) {
+          star.y = 0;
+          star.x = Math.random() * 800;
+        }
+      });
+    }
+
+    function createAsteroid() {
+      asteroids.push({
+        x: Math.random() * 760 + 20,
+        y: -20,
+        radius: Math.random() * 20 + 15,
+        speed: Math.random() * 3 + 2
+      });
+    }
+
+    function updateAsteroids() {
+      asteroids.forEach((asteroid, index) => {
+        asteroid.y += asteroid.speed;
+        
+        if (asteroid.y > 520) {
+          asteroids.splice(index, 1);
+          spaceScore += 10;
+          spaceScoreEl.textContent = `Score: ${spaceScore}`;
+        }
+      });
+    }
+
+    function checkCollision() {
+      for (let asteroid of asteroids) {
+        const dx = spaceship.x - asteroid.x;
+        const dy = spaceship.y - asteroid.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance < asteroid.radius + 20) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function updateSpaceship() {
+      spaceship.x += spaceship.dx;
+      
+      if (spaceship.x < 20) spaceship.x = 20;
+      if (spaceship.x > 780) spaceship.x = 780;
+    }
+
+    function spaceGameLoop() {
+      if (!spaceGameActive) return;
+      
+      spaceCtx.clearRect(0, 0, 800, 500);
+      
+      updateStars();
+      drawStars();
+      updateSpaceship();
+      drawSpaceship();
+      updateAsteroids();
+      
+      asteroids.forEach(asteroid => drawAsteroid(asteroid));
+      
+      if (checkCollision()) {
+        endSpaceGame();
+        return;
+      }
+      
+      if (Math.random() < 0.02) {
+        createAsteroid();
+      }
+      
+      spaceAnimationId = requestAnimationFrame(spaceGameLoop);
+    }
+
+    function startSpaceGame() {
+      spaceGameActive = true;
+      spaceScore = 0;
+      asteroids = [];
+      spaceship.x = 400;
+      spaceship.dx = 0;
+      spaceScoreEl.textContent = 'Score: 0';
+      spaceGameOverEl.classList.add('hidden');
+      spaceStartBtn.disabled = true;
+      spaceStartBtn.textContent = 'Playing...';
+      
+      spaceGameLoop();
+    }
+
+    function endSpaceGame() {
+      spaceGameActive = false;
+      cancelAnimationFrame(spaceAnimationId);
+      
+      if (spaceScore > spaceHighScore) {
+        spaceHighScore = spaceScore;
+        spaceHighScoreEl.textContent = `High Score: ${spaceHighScore} 🏆`;
+      }
+      
+      spaceFinalScoreEl.textContent = `Final Score: ${spaceScore}`;
+      spaceGameOverEl.classList.remove('hidden');
+      spaceStartBtn.disabled = false;
+      spaceStartBtn.textContent = 'Play Again';
+    }
+
+    spaceStartBtn.addEventListener('click', startSpaceGame);
+
+    document.addEventListener('keydown', (e) => {
+      if (!spaceGameActive) return;
+      
+      if (e.key === 'ArrowLeft') {
+        spaceship.dx = -spaceship.speed;
+      } else if (e.key === 'ArrowRight') {
+        spaceship.dx = spaceship.speed;
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        spaceship.dx = 0;
+      }
+    });
+
+    function showSpaceExplorer() {
+      showGamesPage();
+      setTimeout(() => {
+        showGameScreen('space-explorer');
+      }, 600);
+    }
+
+    // Castle Defense Game
+    const castleCanvas = document.getElementById('castle-canvas');
+    const castleCtx = castleCanvas.getContext('2d');
+    const castleStartBtn = document.getElementById('castle-start');
+    const castleScoreEl = document.getElementById('castle-score');
+    const castleHealthEl = document.getElementById('castle-health');
+    const castleHighScoreEl = document.getElementById('castle-high-score');
+    const castleGameOverEl = document.getElementById('castle-game-over');
+    const castleFinalScoreEl = document.getElementById('castle-final-score');
+
+    let castleGameActive = false;
+    let castleScore = 0;
+    let castleHighScore = 0;
+    let castleHealth = 100;
+    let castleAnimationId;
+    let enemies = [];
+    let castleParticles = [];
+    let enemySpawnTimer = 0;
+
+    function drawCastle() {
+      const castleX = 325;
+      const castleY = 520;
+      
+      // Main castle body
+      castleCtx.fillStyle = '#8B4513';
+      castleCtx.fillRect(castleX, castleY, 150, 80);
+      
+      // Castle towers
+      castleCtx.fillStyle = '#A0522D';
+      castleCtx.fillRect(castleX - 15, castleY - 30, 50, 60);
+      castleCtx.fillRect(castleX + 115, castleY - 30, 50, 60);
+      
+      // Tower tops (triangular roofs)
+      castleCtx.fillStyle = '#696969';
+      castleCtx.beginPath();
+      castleCtx.moveTo(castleX - 15, castleY - 30);
+      castleCtx.lineTo(castleX + 10, castleY - 60);
+      castleCtx.lineTo(castleX + 35, castleY - 30);
+      castleCtx.closePath();
+      castleCtx.fill();
+      
+      castleCtx.beginPath();
+      castleCtx.moveTo(castleX + 115, castleY - 30);
+      castleCtx.lineTo(castleX + 140, castleY - 60);
+      castleCtx.lineTo(castleX + 165, castleY - 30);
+      castleCtx.closePath();
+      castleCtx.fill();
+      
+      // Castle door
+      castleCtx.fillStyle = '#654321';
+      castleCtx.fillRect(castleX + 55, castleY + 30, 40, 50);
+      
+      // Door details
+      castleCtx.strokeStyle = '#4a3319';
+      castleCtx.lineWidth = 2;
+      castleCtx.beginPath();
+      castleCtx.moveTo(castleX + 75, castleY + 30);
+      castleCtx.lineTo(castleX + 75, castleY + 80);
+      castleCtx.stroke();
+      
+      // Castle windows
+      castleCtx.fillStyle = '#FFD700';
+      castleCtx.fillRect(castleX + 20, castleY + 20, 25, 25);
+      castleCtx.fillRect(castleX + 105, castleY + 20, 25, 25);
+      
+      // Window frames
+      castleCtx.strokeStyle = '#8B7500';
+      castleCtx.lineWidth = 2;
+      castleCtx.strokeRect(castleX + 20, castleY + 20, 25, 25);
+      castleCtx.strokeRect(castleX + 105, castleY + 20, 25, 25);
+      
+      // Castle battlements
+      castleCtx.fillStyle = '#A0522D';
+      for (let i = 0; i < 5; i++) {
+        castleCtx.fillRect(castleX + i * 35, castleY - 5, 20, 10);
+      }
+      
+      // Health bar
+      const healthBarWidth = 150;
+      const healthBarHeight = 10;
+      const healthBarX = castleX;
+      const healthBarY = castleY - 15;
+      
+      castleCtx.fillStyle = '#333';
+      castleCtx.fillRect(healthBarX, healthBarY, healthBarWidth, healthBarHeight);
+      
+      const healthPercentage = castleHealth / 100;
+      const healthColor = healthPercentage > 0.5 ? '#4ecdc4' : healthPercentage > 0.25 ? '#ffe66d' : '#ff6b6b';
+      castleCtx.fillStyle = healthColor;
+      castleCtx.fillRect(healthBarX, healthBarY, healthBarWidth * healthPercentage, healthBarHeight);
+      
+      castleCtx.strokeStyle = '#fff';
+      castleCtx.lineWidth = 1;
+      castleCtx.strokeRect(healthBarX, healthBarY, healthBarWidth, healthBarHeight);
+    }
+
+    function drawEnemy(enemy) {
+      castleCtx.save();
+      castleCtx.translate(enemy.x, enemy.y);
+      
+      // Enemy shadow
+      castleCtx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+      castleCtx.beginPath();
+      castleCtx.ellipse(0, enemy.radius + 5, enemy.radius * 0.8, enemy.radius * 0.3, 0, 0, Math.PI * 2);
+      castleCtx.fill();
+      
+      // Enemy body with gradient
+      const gradient = castleCtx.createRadialGradient(-5, -5, 0, 0, 0, enemy.radius);
+      gradient.addColorStop(0, '#ff6b6b');
+      gradient.addColorStop(1, '#cc0000');
+      castleCtx.fillStyle = gradient;
+      castleCtx.beginPath();
+      castleCtx.arc(0, 0, enemy.radius, 0, Math.PI * 2);
+      castleCtx.fill();
+      
+      // Enemy outline
+      castleCtx.strokeStyle = '#990000';
+      castleCtx.lineWidth = 2;
+      castleCtx.stroke();
+      
+      // Enemy eyes
+      castleCtx.fillStyle = '#fff';
+      castleCtx.beginPath();
+      castleCtx.arc(-enemy.radius * 0.3, -enemy.radius * 0.2, enemy.radius * 0.2, 0, Math.PI * 2);
+      castleCtx.arc(enemy.radius * 0.3, -enemy.radius * 0.2, enemy.radius * 0.2, 0, Math.PI * 2);
+      castleCtx.fill();
+      
+      // Enemy pupils (looking down)
+      castleCtx.fillStyle = '#000';
+      castleCtx.beginPath();
+      castleCtx.arc(-enemy.radius * 0.3, -enemy.radius * 0.1, enemy.radius * 0.1, 0, Math.PI * 2);
+      castleCtx.arc(enemy.radius * 0.3, -enemy.radius * 0.1, enemy.radius * 0.1, 0, Math.PI * 2);
+      castleCtx.fill();
+      
+      // Angry mouth
+      castleCtx.strokeStyle = '#000';
+      castleCtx.lineWidth = 2;
+      castleCtx.beginPath();
+      castleCtx.arc(0, enemy.radius * 0.2, enemy.radius * 0.4, 0, Math.PI);
+      castleCtx.stroke();
+      
+      castleCtx.restore();
+    }
+
+    function createParticle(x, y) {
+      for (let i = 0; i < 8; i++) {
+        castleParticles.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6,
+          life: 1,
+          color: `hsl(${Math.random() * 60 + 10}, 100%, 60%)`
+        });
+      }
+    }
+
+    function updateParticles() {
+      castleParticles.forEach((particle, index) => {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.life -= 0.02;
+        
+        if (particle.life <= 0) {
+          castleParticles.splice(index, 1);
+        }
+      });
+    }
+
+    function drawParticles() {
+      castleParticles.forEach(particle => {
+        castleCtx.save();
+        castleCtx.globalAlpha = particle.life;
+        castleCtx.fillStyle = particle.color;
+        castleCtx.beginPath();
+        castleCtx.arc(particle.x, particle.y, 3, 0, Math.PI * 2);
+        castleCtx.fill();
+        castleCtx.restore();
+      });
+    }
+
+    function createEnemy() {
+      enemies.push({
+        x: Math.random() * 760 + 20,
+        y: -30,
+        radius: 18 + Math.random() * 10,
+        speed: 0.8 + Math.random() * 1.5,
+        health: 1
+      });
+    }
+
+    function updateEnemies() {
+      enemies.forEach((enemy, index) => {
+        enemy.y += enemy.speed;
+        
+        // Enemy reached bottom
+        if (enemy.y > 630) {
+          enemies.splice(index, 1);
+          castleHealth -= 10;
+          castleHealthEl.innerHTML = `❤️ Health: ${castleHealth}`;
+          
+          // Screen shake effect (visual feedback)
+          castleCanvas.style.transform = 'translateX(5px)';
+          setTimeout(() => {
+            castleCanvas.style.transform = 'translateX(-5px)';
+            setTimeout(() => {
+              castleCanvas.style.transform = 'translateX(0)';
+            }, 50);
+          }, 50);
+          
+          if (castleHealth <= 0) {
+            castleHealth = 0;
+            endCastleGame();
+          }
+        }
+      });
+    }
+
+    function castleGameLoop() {
+      if (!castleGameActive) return;
+      
+      castleCtx.clearRect(0, 0, 800, 600);
+      
+      // Draw starry background
+      castleCtx.fillStyle = '#ffffff';
+      for (let i = 0; i < 30; i++) {
+        const x = (i * 173) % 800;
+        const y = (i * 241) % 500;
+        const size = (i % 3) * 0.5 + 0.5;
+        castleCtx.beginPath();
+        castleCtx.arc(x, y, size, 0, Math.PI * 2);
+        castleCtx.fill();
+      }
+      
+      // Draw ground
+      castleCtx.fillStyle = '#2a1f3d';
+      castleCtx.fillRect(0, 500, 800, 100);
+      
+      // Draw castle
+      drawCastle();
+      
+      // Update and draw particles
+      updateParticles();
+      drawParticles();
+      
+      // Update and draw enemies
+      updateEnemies();
+      enemies.forEach(enemy => drawEnemy(enemy));
+      
+      // Spawn new enemies with controlled rate
+      enemySpawnTimer++;
+      if (enemySpawnTimer > 60 && enemies.length < 10) {
+        createEnemy();
+        enemySpawnTimer = 0;
+      }
+      
+      castleAnimationId = requestAnimationFrame(castleGameLoop);
+    }
+
+    function startCastleGame() {
+      castleGameActive = true;
+      castleScore = 0;
+      castleHealth = 100;
+      enemies = [];
+      castleParticles = [];
+      enemySpawnTimer = 0;
+      castleScoreEl.textContent = 'Score: 0';
+      castleHealthEl.innerHTML = '❤️ Health: 100';
+      castleGameOverEl.classList.add('hidden');
+      castleStartBtn.disabled = true;
+      castleStartBtn.textContent = 'Defending...';
+      
+      castleGameLoop();
+    }
+
+    function endCastleGame() {
+      castleGameActive = false;
+      cancelAnimationFrame(castleAnimationId);
+      
+      if (castleScore > castleHighScore) {
+        castleHighScore = castleScore;
+        castleHighScoreEl.textContent = `High Score: ${castleHighScore} 🏆`;
+      }
+      
+      castleFinalScoreEl.textContent = `Final Score: ${castleScore}`;
+      castleGameOverEl.classList.remove('hidden');
+      castleStartBtn.disabled = false;
+      castleStartBtn.textContent = 'Play Again';
+    }
+
+    castleStartBtn.addEventListener('click', startCastleGame);
+
+    // Click to destroy enemies
+    castleCanvas.addEventListener('click', (e) => {
+      if (!castleGameActive) return;
+      
+      const rect = castleCanvas.getBoundingClientRect();
+      const scaleX = castleCanvas.width / rect.width;
+      const scaleY = castleCanvas.height / rect.height;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+      
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const enemy = enemies[i];
+        const dx = clickX - enemy.x;
+        const dy = clickY - enemy.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance < enemy.radius) {
+          createParticle(enemy.x, enemy.y);
+          enemies.splice(i, 1);
+          castleScore += 10;
+          castleScoreEl.textContent = `Score: ${castleScore}`;
+          break;
+        }
+      }
+    });
+
+    function showCastleDefense() {
+      showGamesPage();
+      setTimeout(() => {
+        showGameScreen('castle-defense');
+      }, 600);
+    }
+
+    // Target Master Game
+    const targetCanvas = document.getElementById('target-canvas');
+    const targetCtx = targetCanvas.getContext('2d');
+    const targetStartBtn = document.getElementById('target-start');
+    const targetScoreEl = document.getElementById('target-score');
+    const targetTimerEl = document.getElementById('target-timer');
+    const targetHighScoreEl = document.getElementById('target-high-score');
+    const targetGameOverEl = document.getElementById('target-game-over');
+    const targetFinalScoreEl = document.getElementById('target-final-score');
+    const targetAccuracyPercentEl = document.getElementById('target-accuracy-percent');
+    const targetAccuracyDetailEl = document.getElementById('target-accuracy-detail');
+    const targetRankEl = document.getElementById('target-rank');
+    const comboDisplayEl = document.getElementById('combo-display');
+    const comboTextEl = document.getElementById('combo-text');
+
+    let targetGameActive = false;
+    let targetScore = 0;
+    let targetHighScore = 0;
+    let targetTimer = 30;
+    let targetAnimationId;
+    let targets = [];
+    let targetMisses = 0;
+    let targetHits = 0;
+    let targetInterval;
+    let targetCombo = 0;
+    let hitParticles = [];
+    let missParticles = [];
+    let backgroundParticles = [];
+
+    // Create background particles
+    for (let i = 0; i < 30; i++) {
+      backgroundParticles.push({
+        x: Math.random() * 900,
+        y: Math.random() * 600,
+        size: Math.random() * 2 + 1,
+        speed: Math.random() * 0.5 + 0.2,
+        opacity: Math.random() * 0.5 + 0.3
+      });
+    }
+
+    class Target {
+      constructor() {
+        this.radius = 20 + Math.random() * 25;
+        this.x = this.radius + Math.random() * (900 - this.radius * 2);
+        this.y = this.radius + Math.random() * (600 - this.radius * 2);
+        this.vx = (Math.random() - 0.5) * 4;
+        this.vy = (Math.random() - 0.5) * 4;
+        this.points = Math.floor(55 - this.radius);
+        this.pulsePhase = Math.random() * Math.PI * 2;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.pulsePhase += 0.05;
+
+        if (this.x - this.radius < 0 || this.x + this.radius > 900) {
+          this.vx *= -1;
+          this.x = Math.max(this.radius, Math.min(900 - this.radius, this.x));
+        }
+        if (this.y - this.radius < 0 || this.y + this.radius > 600) {
+          this.vy *= -1;
+          this.y = Math.max(this.radius, Math.min(600 - this.radius, this.y));
+        }
+      }
+
+      draw() {
+        const pulse = Math.sin(this.pulsePhase) * 0.1 + 1;
+        const currentRadius = this.radius * pulse;
+
+        // Shadow
+        targetCtx.save();
+        targetCtx.globalAlpha = 0.3;
+        targetCtx.fillStyle = '#000';
+        targetCtx.beginPath();
+        targetCtx.arc(this.x + 5, this.y + 5, currentRadius, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+
+        // Outer glow
+        const gradient = targetCtx.createRadialGradient(this.x, this.y, currentRadius * 0.5, this.x, this.y, currentRadius * 1.2);
+        gradient.addColorStop(0, 'rgba(255, 107, 107, 0)');
+        gradient.addColorStop(1, 'rgba(255, 107, 107, 0.4)');
+        targetCtx.fillStyle = gradient;
+        targetCtx.beginPath();
+        targetCtx.arc(this.x, this.y, currentRadius * 1.2, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Outer ring (red)
+        targetCtx.fillStyle = '#ff6b6b';
+        targetCtx.beginPath();
+        targetCtx.arc(this.x, this.y, currentRadius, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Middle ring (white)
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.beginPath();
+        targetCtx.arc(this.x, this.y, currentRadius * 0.7, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Inner ring (red)
+        targetCtx.fillStyle = '#ff6b6b';
+        targetCtx.beginPath();
+        targetCtx.arc(this.x, this.y, currentRadius * 0.45, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Center (yellow)
+        targetCtx.fillStyle = '#ffe66d';
+        targetCtx.beginPath();
+        targetCtx.arc(this.x, this.y, currentRadius * 0.25, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Center highlight
+        targetCtx.fillStyle = '#fff';
+        targetCtx.beginPath();
+        targetCtx.arc(this.x - currentRadius * 0.08, this.y - currentRadius * 0.08, currentRadius * 0.1, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Points label with background
+        targetCtx.fillStyle = 'rgba(0,0,0,0.6)';
+        targetCtx.beginPath();
+        targetCtx.arc(this.x, this.y, currentRadius * 0.35, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#fff';
+        targetCtx.font = `bold ${Math.max(12, currentRadius * 0.4)}px sans-serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(`${this.points}`, this.x, this.y);
+      }
+
+      isHit(x, y) {
+        const dx = x - this.x;
+        const dy = y - this.y;
+        return Math.sqrt(dx * dx + dy * dy) < this.radius;
+      }
+    }
+
+    function createHitParticles(x, y) {
+      for (let i = 0; i < 15; i++) {
+        const angle = (Math.PI * 2 * i) / 15;
+        const speed = Math.random() * 4 + 2;
+        hitParticles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          size: Math.random() * 4 + 2,
+          color: ['#ff6b6b', '#ffe66d', '#ffffff'][Math.floor(Math.random() * 3)]
+        });
+      }
+    }
+
+    function createMissParticles(x, y) {
+      for (let i = 0; i < 5; i++) {
+        missParticles.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 2,
+          vy: -Math.random() * 3 - 1,
+          life: 1,
+          size: Math.random() * 3 + 1
+        });
+      }
+    }
+
+    function updateParticlesTarget() {
+      hitParticles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.1;
+        p.life -= 0.02;
+        if (p.life <= 0) hitParticles.splice(i, 1);
+      });
+
+      missParticles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15;
+        p.life -= 0.03;
+        if (p.life <= 0) missParticles.splice(i, 1);
+      });
+
+      backgroundParticles.forEach(p => {
+        p.y += p.speed;
+        if (p.y > 600) {
+          p.y = 0;
+          p.x = Math.random() * 900;
+        }
+      });
+    }
+
+    function drawParticlesTarget() {
+      // Background particles (stars)
+      backgroundParticles.forEach(p => {
+        targetCtx.save();
+        targetCtx.globalAlpha = p.opacity;
+        targetCtx.fillStyle = '#fff';
+        targetCtx.beginPath();
+        targetCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      });
+
+      // Hit particles
+      hitParticles.forEach(p => {
+        targetCtx.save();
+        targetCtx.globalAlpha = p.life;
+        targetCtx.fillStyle = p.color;
+        targetCtx.beginPath();
+        targetCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      });
+
+      // Miss particles
+      missParticles.forEach(p => {
+        targetCtx.save();
+        targetCtx.globalAlpha = p.life * 0.5;
+        targetCtx.fillStyle = '#666';
+        targetCtx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        targetCtx.restore();
+      });
+    }
+
+    function updateComboDisplay() {
+      if (targetCombo > 1) {
+        comboDisplayEl.classList.remove('hidden');
+        comboTextEl.textContent = `COMBO ×${targetCombo}`;
+        comboDisplayEl.style.animation = 'none';
+        setTimeout(() => {
+          comboDisplayEl.style.animation = 'pulse 0.3s ease-out';
+        }, 10);
+      } else {
+        comboDisplayEl.classList.add('hidden');
+      }
+    }
+
+    function targetGameLoop() {
+      if (!targetGameActive) return;
+
+      targetCtx.clearRect(0, 0, 900, 600);
+
+      updateParticlesTarget();
+      drawParticlesTarget();
+
+      targets.forEach(target => {
+        target.update();
+        target.draw();
+      });
+
+      targetAnimationId = requestAnimationFrame(targetGameLoop);
+    }
+
+    function startTargetGame() {
+      targetGameActive = true;
+      targetScore = 0;
+      targetTimer = 30;
+      targetHits = 0;
+      targetMisses = 0;
+      targetCombo = 0;
+      targets = [];
+      hitParticles = [];
+      missParticles = [];
+      
+      // Spawn initial targets
+      for (let i = 0; i < 6; i++) {
+        targets.push(new Target());
+      }
+
+      targetScoreEl.textContent = '0';
+      targetTimerEl.textContent = '30s';
+      targetGameOverEl.classList.add('hidden');
+      comboDisplayEl.classList.add('hidden');
+      targetStartBtn.disabled = true;
+      targetStartBtn.innerHTML = '🎮 Playing...';
+
+      targetGameLoop();
+
+      targetInterval = setInterval(() => {
+        targetTimer--;
+        targetTimerEl.textContent = `${targetTimer}s`;
+
+        if (targetTimer <= 0) {
+          endTargetGame();
+        }
+      }, 1000);
+    }
+
+    function endTargetGame() {
+      targetGameActive = false;
+      clearInterval(targetInterval);
+      cancelAnimationFrame(targetAnimationId);
+      comboDisplayEl.classList.add('hidden');
+
+      if (targetScore > targetHighScore) {
+        targetHighScore = targetScore;
+        targetHighScoreEl.textContent = `${targetHighScore}`;
+      }
+
+      const totalShots = targetHits + targetMisses;
+      const accuracy = totalShots > 0 ? Math.round((targetHits / totalShots) * 100) : 0;
+
+      targetFinalScoreEl.textContent = `${targetScore}`;
+      targetAccuracyPercentEl.textContent = `${accuracy}%`;
+      targetAccuracyDetailEl.textContent = `${targetHits} hits • ${targetMisses} misses • ${totalShots} total shots`;
+      
+      // Determine rank
+      let rank = '';
+      if (accuracy >= 90) rank = '🏆 LEGENDARY SHOOTER!';
+      else if (accuracy >= 75) rank = '🥇 SHARPSHOOTER!';
+      else if (accuracy >= 60) rank = '🥈 MARKSMAN!';
+      else if (accuracy >= 40) rank = '🥉 GOOD SHOT!';
+      else rank = '🎯 KEEP PRACTICING!';
+      
+      targetRankEl.textContent = rank;
+      targetGameOverEl.classList.remove('hidden');
+      targetStartBtn.disabled = false;
+      targetStartBtn.innerHTML = '🎮 Play Again';
+    }
+
+    targetStartBtn.addEventListener('click', startTargetGame);
+
+    targetCanvas.addEventListener('click', (e) => {
+      if (!targetGameActive) return;
+
+      const rect = targetCanvas.getBoundingClientRect();
+      const scaleX = targetCanvas.width / rect.width;
+      const scaleY = targetCanvas.height / rect.height;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+
+      let hitTarget = false;
+
+      for (let i = targets.length - 1; i >= 0; i--) {
+        const target = targets[i];
+        if (target.isHit(clickX, clickY)) {
+          const comboBonus = Math.floor(target.points * (targetCombo * 0.1));
+          targetScore += target.points + comboBonus;
+          targetScoreEl.textContent = `${targetScore}`;
+          createHitParticles(target.x, target.y);
+          targets.splice(i, 1);
+          targets.push(new Target());
+          targetHits++;
+          targetCombo++;
+          updateComboDisplay();
+          hitTarget = true;
+          break;
+        }
+      }
+
+      if (!hitTarget) {
+        targetMisses++;
+        targetCombo = 0;
+        updateComboDisplay();
+        createMissParticles(clickX, clickY);
+      }
+    });
+
+    function showTargetMaster() {
+      showGamesPage();
+      setTimeout(() => {
+        showGameScreen('target-master');
+      }, 600);
+    }
+  </script>
+</body>
+</html>
